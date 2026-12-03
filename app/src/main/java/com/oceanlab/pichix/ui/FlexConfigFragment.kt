@@ -528,6 +528,7 @@ class FlexConfigFragment : Fragment(), FlexReturnTriggerEditBottomSheet.Listener
         setupCallOnBlockControls(view, markDirty)
         setupPeakHoursControls(view, markDirty)
         setupClickGoodHoursControls(view, markDirty)
+        setupSmartClickControls(view, markDirty)
         setupRefreshGuardControls(view)
         swPauseOver.setOnCheckedChangeRetainingFocus(view) { markDirty() }
         swForeground.setOnCheckedChangeRetainingFocus(view) { markDirty() }
@@ -1211,7 +1212,7 @@ class FlexConfigFragment : Fragment(), FlexReturnTriggerEditBottomSheet.Listener
     private fun refreshClickGoodHoursStatus(view: View) {
         val tv = view.findViewById<TextView>(R.id.tvClickGoodHoursStatus) ?: return
         val week = view.findViewById<TextView>(R.id.tvClickGoodHoursWeek)
-        if (!settings.clickGoodHoursEnabled) {
+        if (!ClickHoursGate.isActive(settings)) {
             tv.text = getString(R.string.config_click_hours_status_off)
             week?.text = ""
             return
@@ -1255,7 +1256,53 @@ class FlexConfigFragment : Fragment(), FlexReturnTriggerEditBottomSheet.Listener
         view.findViewById<TextInputEditText>(R.id.etClickGoodHoursMin)
             .setText(settings.clickGoodHoursMinAccepts.toString())
         updateClickGoodHoursVisibility(view, settings.clickGoodHoursEnabled)
+        view.findViewById<SwitchMaterial>(R.id.switchSmartClick).isChecked = settings.smartClickEnabled
+        view.findViewById<TextInputEditText>(R.id.etSmartSlot).setText(settings.smartSlotMin.toString())
+        view.findViewById<TextInputEditText>(R.id.etSmartPct).setText(settings.smartPct.toString())
+        view.findViewById<TextInputEditText>(R.id.etSmartMin).setText(settings.smartMinOffers.toString())
+        view.findViewById<View>(R.id.layoutSmartOptions).visibility =
+            if (settings.smartClickEnabled) View.VISIBLE else View.GONE
         refreshClickGoodHoursStatus(view)
+    }
+
+    /** Aplica un cambio de horario: recalcula, refresca el texto y avisa al motor y a la notificación. */
+    private fun applyClickHoursChange(view: View) {
+        ClickHoursGate.recompute(requireContext())
+        refreshClickGoodHoursStatus(view)
+        PichixAccessibilityService.syncEngine(requireContext())
+        PichixForegroundService.refreshNotification(requireContext())
+    }
+
+    private fun setupSmartClickControls(view: View, markDirty: () -> Unit) {
+        val sw = view.findViewById<SwitchMaterial>(R.id.switchSmartClick)
+        val swHours = view.findViewById<SwitchMaterial>(R.id.switchClickGoodHours)
+        val etSlot = view.findViewById<TextInputEditText>(R.id.etSmartSlot)
+        val etPct = view.findViewById<TextInputEditText>(R.id.etSmartPct)
+        val etMin = view.findViewById<TextInputEditText>(R.id.etSmartMin)
+        sw.setOnCheckedChangeRetainingFocus(view) { checked ->
+            settings.smartClickEnabled = checked
+            // Smart sustituye a «horas buenas»: no tiene sentido tener ambos.
+            if (checked && swHours.isChecked) swHours.isChecked = false
+            view.findViewById<View>(R.id.layoutSmartOptions).visibility =
+                if (checked) View.VISIBLE else View.GONE
+            applyClickHoursChange(view)
+            markDirty()
+        }
+        etSlot.onUserTextChanged(onDirty = {
+            markDirty()
+            settings.smartSlotMin = etSlot.text?.toString()?.toIntOrNull()?.coerceIn(5, 15) ?: 15
+            applyClickHoursChange(view)
+        })
+        etPct.onUserTextChanged(onDirty = {
+            markDirty()
+            settings.smartPct = etPct.text?.toString()?.toIntOrNull()?.coerceIn(30, 90) ?: 40
+            applyClickHoursChange(view)
+        })
+        etMin.onUserTextChanged(onDirty = {
+            markDirty()
+            settings.smartMinOffers = etMin.text?.toString()?.toIntOrNull()?.coerceIn(5, 500) ?: 20
+            applyClickHoursChange(view)
+        })
     }
 
     private fun setupClickGoodHoursControls(view: View, markDirty: () -> Unit) {
@@ -1270,6 +1317,7 @@ class FlexConfigFragment : Fragment(), FlexReturnTriggerEditBottomSheet.Listener
         }
         sw.setOnCheckedChangeRetainingFocus(view) { checked ->
             settings.clickGoodHoursEnabled = checked
+            view.findViewById<SwitchMaterial>(R.id.switchSmartClick).let { if (checked && it.isChecked) it.isChecked = false }
             updateClickGoodHoursVisibility(view, checked)
             ClickHoursGate.recompute(requireContext())
             refreshClickGoodHoursStatus(view)
@@ -1389,6 +1437,13 @@ class FlexConfigFragment : Fragment(), FlexReturnTriggerEditBottomSheet.Listener
         settings.clickGoodHoursMinAccepts =
             view.findViewById<TextInputEditText>(R.id.etClickGoodHoursMin).text
                 ?.toString()?.toIntOrNull()?.coerceIn(3, 50) ?: 10
+        settings.smartClickEnabled = view.findViewById<SwitchMaterial>(R.id.switchSmartClick).isChecked
+        settings.smartSlotMin = view.findViewById<TextInputEditText>(R.id.etSmartSlot).text
+            ?.toString()?.toIntOrNull()?.coerceIn(5, 15) ?: 15
+        settings.smartPct = view.findViewById<TextInputEditText>(R.id.etSmartPct).text
+            ?.toString()?.toIntOrNull()?.coerceIn(30, 90) ?: 40
+        settings.smartMinOffers = view.findViewById<TextInputEditText>(R.id.etSmartMin).text
+            ?.toString()?.toIntOrNull()?.coerceIn(5, 500) ?: 20
         ClickHoursGate.recompute(requireContext())
         PichixAccessibilityService.syncEngine(requireContext())
         PichixForegroundService.refreshNotification(requireContext())

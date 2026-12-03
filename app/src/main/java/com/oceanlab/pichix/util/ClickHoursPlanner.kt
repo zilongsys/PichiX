@@ -40,6 +40,8 @@ object ClickHoursPlanner {
         val windowsByWeekday: List<List<Window>>,
         val acceptCount: Int,
         val reason: String,
+        /** true = plan del Modo Smart (todas las ofertas, tramos cortos). */
+        val smart: Boolean = false,
     ) {
         fun contains(nowMs: Long): Boolean {
             if (alwaysClick) return true
@@ -152,6 +154,84 @@ object ClickHoursPlanner {
             acceptCount = recent.size,
             reason = "ok",
         )
+    }
+
+    /**
+     * Modo Smart: tramo (5–15 min), % del mejor tramo del día para incluirlo, mínimo de ofertas
+     * en 30 días antes de recortar y minutos de adelanto al inicio de cada tramo.
+     */
+    data class SmartParams(
+        val slotMin: Int = 15,
+        val ofBestPct: Int = 40,
+        val minOffers: Int = 20,
+        val leadMin: Int = 2,
+    )
+
+    /** Momento en que se vio una oferta y su firma (precio|estación|franja|día del bloque). */
+    data class Sighting(val key: String, val atMs: Long)
+
+    /** Varias filas de la misma oferta (VISTA + ACEPTADA/PERDIDA…) en [gapMs] cuentan una vez. */
+    fun distinctAppearances(items: List<Sighting>, gapMs: Long = 15L * 60 * 1000): List<Long> {
+        val lastByKey = HashMap<String, Long>()
+        val out = ArrayList<Long>()
+        for (s in items.sortedBy { it.atMs }) {
+            val prev = lastByKey[s.key]
+            if (prev == null || s.atMs - prev > gapMs) out.add(s.atMs)
+            lastByKey[s.key] = s.atMs
+        }
+        return out
+    }
+
+    /**
+     * Franjas del Modo Smart: cuenta en qué tramo de [SmartParams.slotMin] minutos de cada día de la
+     * semana aparecen ofertas (30 días) y clica solo en los tramos que llegan al [SmartParams.ofBestPct]
+     * del mejor tramo de ese día. Los demás días aportan un poco (suavizado) para no depender de 4 muestras.
+     */
+    fun computeSmart(offerAtMs: List<Long>, nowMs: Long, params: SmartParams): Plan {
+        val since = nowMs - LOOKBACK_MS
+        val recent = offerAtMs.filter { it in since..nowMs }
+        val slot = params.slotMin.coerceIn(5, 15)
+        val pct = params.ofBestPct.coerceIn(30, 90)
+        val minOffers = params.minOffers.coerceIn(5, 500)
+        val lead = params.leadMin.coerceIn(0, 10)
+        if (recent.size < minOffers) {
+            return Plan(true, List(7) { emptyList() }, recent.size, "few_data", smart = true)
+        }
+        val nSlots = (MINUTES_IN_DAY + slot - 1) / slot
+        val counts = Array(7) { IntArray(nSlots) }
+        val all = IntArray(nSlots)
+        recent.forEach { ts ->
+            val (wd, minute) = weekdayAndMinute(ts)
+            val s = (minute / slot).coerceIn(0, nSlots - 1)
+            counts[wd][s]++
+            all[s]++
+        }
+        val byDay = (0..6).map { wd ->
+            val score = DoubleArray(nSlots) { s ->
+                counts[wd][s] + SMART_SMOOTHING * (all[s] - counts[wd][s]) / 6.0
+            }
+            val max = score.maxOrNull() ?: 0.0
+            if (max <= 0.0) return@map emptyList<Window>()
+            val floor = max * pct / 100.0
+            val mark = BooleanArray(MINUTES_IN_DAY)
+            for (s in 0 until nSlots) {
+                if (score[s] <= 0.0 || score[s] < floor) continue
+                val from = s * slot - lead
+                val to = minOf(s * slot + slot - 1, MINUTES_IN_DAY - 1)
+                for (m in from..to) mark[((m % MINUTES_IN_DAY) + MINUTES_IN_DAY) % MINUTES_IN_DAY] = true
+            }
+            mergeMarkedMinutes(mark)
+        }
+        return Plan(false, byDay, recent.size, "ok", smart = true)
+    }
+
+    /** Peso de los otros días de la semana en la puntuación de un tramo (0 = solo ese día). */
+    private const val SMART_SMOOTHING = 0.25
+
+    /** Minutos de clic al día que deja un plan (para el informe). */
+    fun minutesPerDay(windows: List<Window>): Int = windows.sumOf { w ->
+        if (w.startMin <= w.endMin) w.endMin - w.startMin + 1
+        else (MINUTES_IN_DAY - w.startMin) + w.endMin + 1
     }
 
     fun expandHours(hours: Set<Int>, marginMin: Int): BooleanArray {

@@ -1843,29 +1843,113 @@
                         android:inputType="number" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tvClickGoodHoursStatus"
-                    style="@style/RowHint"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginRight="16dp"
-                    android:layout_marginBottom="6dp"
-                    android:text="" />
-
-                <TextView
-                    android:id="@+id/tvClickGoodHoursWeek"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="16dp"
-                    android:layout_marginRight="16dp"
-                    android:layout_marginBottom="8dp"
-                    android:fontFamily="monospace"
-                    android:lineSpacingExtra="2dp"
-                    android:textColor="@color/text_primary"
-                    android:textIsSelectable="true"
-                    android:textSize="13sp" />
             </LinearLayout>
+
+            <View style="@style/DividerFull" />
+
+            <LinearLayout style="@style/Row">
+                <TextView
+                    style="@style/RowLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/config_smart_title" />
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchSmartClick"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/RowHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/config_smart_hint" />
+
+            <LinearLayout
+                android:id="@+id/layoutSmartOptions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/Row" android:layout_marginBottom="8dp">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/config_smart_slot_title" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etSmartSlot"
+                        style="@style/MediumInput"
+                        android:layout_width="72dp"
+                        android:layout_height="44dp"
+                        android:gravity="center"
+                        android:hint="15"
+                        android:inputType="number" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Row" android:layout_marginBottom="8dp">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/config_smart_pct_title" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etSmartPct"
+                        style="@style/MediumInput"
+                        android:layout_width="72dp"
+                        android:layout_height="44dp"
+                        android:gravity="center"
+                        android:hint="40"
+                        android:inputType="number" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/Row" android:layout_marginBottom="8dp">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/config_smart_min_title" />
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etSmartMin"
+                        style="@style/MediumInput"
+                        android:layout_width="72dp"
+                        android:layout_height="44dp"
+                        android:gravity="center"
+                        android:hint="20"
+                        android:inputType="number" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvClickGoodHoursStatus"
+                style="@style/RowHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:layout_marginBottom="6dp"
+                android:text="" />
+
+            <TextView
+                android:id="@+id/tvClickGoodHoursWeek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginRight="16dp"
+                android:layout_marginBottom="8dp"
+                android:fontFamily="monospace"
+                android:lineSpacingExtra="2dp"
+                android:textColor="@color/text_primary"
+                android:textIsSelectable="true"
+                android:textSize="13sp" />
 
             <View style="@style/DividerFull" />
 

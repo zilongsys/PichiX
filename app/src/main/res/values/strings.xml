@@ -32,6 +32,12 @@
     <string name="config_click_hours_status_off">Desactivado: se clica a cualquier hora.</string>
     <string name="config_click_hours_view_schedule">Ver horarios de clic</string>
     <string name="config_click_hours_schedule_title">Horarios de clic</string>
+    <string name="config_smart_title">Modo Smart</string>
+    <string name="config_smart_hint">Aprende de <b>todas</b> las ofertas que el bot ha visto (30 días, por día de la semana) en qué tramos cortos salen más, y solo pulsa Refresh en esos tramos (empieza 2 min antes de cada uno). Se recalcula cada hora. Si hay pocas ofertas, clica siempre. Sustituye a «Clic solo en horas buenas».</string>
+    <string name="config_smart_slot_title">Tramo (min, 5–15)</string>
+    <string name="config_smart_pct_title">% del mejor tramo del día</string>
+    <string name="config_smart_min_title">Mín. ofertas vistas (30 días)</string>
+    <string name="ajustes_click_rhythm_sum_smart">Intervalo %1$d ms · Smart en tramos de %2$d min</string>
     <string name="click_hours_notif_wait">Esperando %1$s (horario auto)</string>
     <string name="click_hours_log_wait">Horario auto: esperando %1$s</string>
     <string name="click_hours_log_active">Horario auto: en franja, clicando</string>

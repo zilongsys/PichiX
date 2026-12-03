@@ -555,6 +555,26 @@ class AppSettings(context: Context) {
         get() = prefs.getInt(KEY_CLICK_GOOD_HOURS_MIN, 10).coerceIn(3, 50)
         set(value) = prefs.edit().putInt(KEY_CLICK_GOOD_HOURS_MIN, value.coerceIn(3, 50)).apply()
 
+    /** Modo Smart: clica solo en los tramos cortos en que más ofertas aparecen (todas, no solo tomas). */
+    var smartClickEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SMART_CLICK, false)
+        set(value) = prefs.edit().putBoolean(KEY_SMART_CLICK, value).apply()
+
+    /** Duración de cada tramo del Modo Smart (5–15 min). */
+    var smartSlotMin: Int
+        get() = prefs.getInt(KEY_SMART_SLOT_MIN, 15).coerceIn(5, 15)
+        set(value) = prefs.edit().putInt(KEY_SMART_SLOT_MIN, value.coerceIn(5, 15)).apply()
+
+    /** % del mejor tramo del día para incluir un tramo (30–90). */
+    var smartPct: Int
+        get() = prefs.getInt(KEY_SMART_PCT, 40).coerceIn(30, 90)
+        set(value) = prefs.edit().putInt(KEY_SMART_PCT, value.coerceIn(30, 90)).apply()
+
+    /** Ofertas distintas mínimas en 30 días antes de recortar el horario. */
+    var smartMinOffers: Int
+        get() = prefs.getInt(KEY_SMART_MIN_OFFERS, 20).coerceIn(5, 500)
+        set(value) = prefs.edit().putInt(KEY_SMART_MIN_OFFERS, value.coerceIn(5, 500)).apply()
+
     /** Aviso al acercarse al nº de clics Refresh aprendido de banners «demasiados toques». */
     var refreshGuardWarnEnabled: Boolean
         get() = prefs.getBoolean(KEY_REFRESH_GUARD_WARN, true)
@@ -691,6 +711,10 @@ class AppSettings(context: Context) {
         KEY_CLICK_GOOD_HOURS_MARGIN to clickGoodHoursMarginMin,
         KEY_CLICK_GOOD_HOURS_PCT to clickGoodHoursPct,
         KEY_CLICK_GOOD_HOURS_MIN to clickGoodHoursMinAccepts,
+        KEY_SMART_CLICK to smartClickEnabled,
+        KEY_SMART_SLOT_MIN to smartSlotMin,
+        KEY_SMART_PCT to smartPct,
+        KEY_SMART_MIN_OFFERS to smartMinOffers,
         KEY_REFRESH_GUARD_WARN to refreshGuardWarnEnabled,
         KEY_REFRESH_GUARD_PAUSE to refreshGuardPauseEnabled,
         KEY_REFRESH_GUARD_WARN_PCT to refreshGuardWarnPercent,
@@ -936,6 +960,10 @@ class AppSettings(context: Context) {
             KEY_CLICK_GOOD_HOURS_MARGIN -> editor.putInt(key, asInt(value).coerceIn(0, 90))
             KEY_CLICK_GOOD_HOURS_PCT -> editor.putInt(key, asInt(value).coerceIn(30, 90))
             KEY_CLICK_GOOD_HOURS_MIN -> editor.putInt(key, asInt(value).coerceIn(3, 50))
+            KEY_SMART_CLICK -> editor.putBoolean(key, asBool(value))
+            KEY_SMART_SLOT_MIN -> editor.putInt(key, asInt(value).coerceIn(5, 15))
+            KEY_SMART_PCT -> editor.putInt(key, asInt(value).coerceIn(30, 90))
+            KEY_SMART_MIN_OFFERS -> editor.putInt(key, asInt(value).coerceIn(5, 500))
             KEY_REFRESH_GUARD_WARN -> editor.putBoolean(key, asBool(value))
             KEY_REFRESH_GUARD_PAUSE -> editor.putBoolean(key, asBool(value))
             KEY_REFRESH_GUARD_WARN_PCT -> editor.putInt(key, asInt(value).coerceIn(50, 99))
@@ -1116,6 +1144,10 @@ class AppSettings(context: Context) {
         private const val KEY_CLICK_GOOD_HOURS_MARGIN = "click_good_hours_margin_min"
         private const val KEY_CLICK_GOOD_HOURS_PCT = "click_good_hours_pct"
         private const val KEY_CLICK_GOOD_HOURS_MIN = "click_good_hours_min_accepts"
+        private const val KEY_SMART_CLICK = "smart_click_enabled"
+        private const val KEY_SMART_SLOT_MIN = "smart_click_slot_min"
+        private const val KEY_SMART_PCT = "smart_click_pct"
+        private const val KEY_SMART_MIN_OFFERS = "smart_click_min_offers"
         private const val KEY_REFRESH_GUARD_WARN = "refresh_guard_warn"
         private const val KEY_REFRESH_GUARD_PAUSE = "refresh_guard_pause"
         private const val KEY_REFRESH_GUARD_WARN_PCT = "refresh_guard_warn_pct"

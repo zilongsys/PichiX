@@ -99,7 +99,8 @@ class AjustesIndexFragment : Fragment() {
                 getString(R.string.ajustes_group_engine),
                 listOf(
                     Row("click_rhythm", getString(R.string.ajustes_click_rhythm)) {
-                        getString(R.string.ajustes_click_rhythm_sum, it.flexGrabIntervalMs, onOff(it.clickGoodHoursEnabled))
+                        if (it.smartClickEnabled) getString(R.string.ajustes_click_rhythm_sum_smart, it.flexGrabIntervalMs, it.smartSlotMin)
+                        else getString(R.string.ajustes_click_rhythm_sum, it.flexGrabIntervalMs, onOff(it.clickGoodHoursEnabled))
                     },
                     Row("flex_behavior", getString(R.string.ajustes_behavior)) {
                         getString(R.string.ajustes_behavior_sum, onOff(it.flexAutoAccept), onOff(it.flexAutoReturnToOffers))

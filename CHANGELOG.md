@@ -8,6 +8,13 @@ La versión vive en `app/version.properties`. Compilar **no** la modifica; usar 
 
 ---
 
+## v0.2.51 (Diciembre 2026)
+
+### Añadido
+- **Modo Smart** (Ajustes → Ritmo de clic): aprende de **todas** las ofertas que el bot ha visto en 30 días (VISTA, ACEPTADA, RECHAZADA, PERDIDA; cada oferta cuenta una vez aunque tenga varias filas) en qué **tramos cortos de 5 a 15 minutos** salen más, por día de la semana, y solo pulsa Refresh en esos tramos (empieza 2 min antes de cada uno). Ajustes: duración del tramo (15 por defecto), % del mejor tramo del día (40) y mínimo de ofertas vistas antes de recortar (20; con menos, clica siempre). Los demás días aportan un 25 % (suavizado) para no depender de 4 muestras. Se recalcula cada hora. Sustituye a «Clic solo en horas buenas» (activar uno apaga el otro). «Ver horarios de clic» muestra la semana y cuánto tiempo clica hoy. Mismo camino de espera que el modo por horas: el clic dentro de franja no cambia.
+
+---
+
 ## v0.2.50 (Noviembre 2026)
 
 ### Actualizado

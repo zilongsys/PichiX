@@ -59,7 +59,7 @@ class PichixForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val wait = ClickHoursGate.waitLabel()
-        val text = if (AppSettings(this).clickGoodHoursEnabled && wait != null) {
+        val text = if (ClickHoursGate.isActive(AppSettings(this)) && wait != null) {
             getString(R.string.click_hours_notif_wait, wait)
         } else {
             "Asistente Flex activo"

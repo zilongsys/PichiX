@@ -91,6 +91,81 @@ class ClickHoursPlannerTest {
         assertEquals(12_000L, ClickHoursPlanner.idleDelayMs(12_000L))
     }
 
+    @Test
+    fun smart_fewOffers_alwaysClick() {
+        val now = ts(2026, Calendar.NOVEMBER, 6, 12, 0)
+        val plan = ClickHoursPlanner.computeSmart(
+            offerAtMs = listOf(ts(2026, Calendar.NOVEMBER, 5, 6, 3)),
+            nowMs = now,
+            params = ClickHoursPlanner.SmartParams(minOffers = 20),
+        )
+        assertTrue(plan.alwaysClick)
+        assertTrue(plan.smart)
+        assertEquals("few_data", plan.reason)
+    }
+
+    @Test
+    fun smart_peakSlot_onlyThatSlotPlusLead() {
+        // 4 lunes (2, 9, 16, 23 nov 2026) con 6 ofertas cada uno entre 06:00 y 06:14.
+        val offers = listOf(2, 9, 16, 23).flatMap { day ->
+            (0 until 6).map { i -> ts(2026, Calendar.NOVEMBER, day, 6, i * 2) }
+        }
+        val now = ts(2026, Calendar.NOVEMBER, 29, 12, 0)
+        val plan = ClickHoursPlanner.computeSmart(
+            offerAtMs = offers,
+            nowMs = now,
+            params = ClickHoursPlanner.SmartParams(slotMin = 15, ofBestPct = 40, minOffers = 20, leadMin = 2),
+        )
+        assertFalse(plan.alwaysClick)
+        val monday = ts(2026, Calendar.NOVEMBER, 30, 0, 0)
+        val h = 60L * 60 * 1000
+        val m = 60L * 1000
+        assertTrue(plan.contains(monday + 5 * h + 58 * m))
+        assertTrue(plan.contains(monday + 6 * h + 14 * m))
+        assertFalse(plan.contains(monday + 6 * h + 20 * m))
+        assertFalse(plan.contains(monday + 12 * h))
+        assertEquals(17, ClickHoursPlanner.minutesPerDay(plan.windowsByWeekday[1]))
+    }
+
+    @Test
+    fun smart_otherDaysGetSmoothedSlot() {
+        val offers = listOf(2, 9, 16, 23).flatMap { day ->
+            (0 until 6).map { i -> ts(2026, Calendar.NOVEMBER, day, 6, i * 2) }
+        }
+        val now = ts(2026, Calendar.NOVEMBER, 29, 12, 0)
+        val plan = ClickHoursPlanner.computeSmart(offers, now, ClickHoursPlanner.SmartParams())
+        // Martes sin datos propios: hereda (suavizado) el tramo del lunes.
+        assertTrue(plan.contains(ts(2026, Calendar.DECEMBER, 1, 6, 5)))
+        assertFalse(plan.contains(ts(2026, Calendar.DECEMBER, 1, 9, 0)))
+    }
+
+    @Test
+    fun smart_slotFiveMinutes() {
+        val offers = listOf(2, 9, 16, 23).flatMap { day ->
+            (0 until 6).map { ts(2026, Calendar.NOVEMBER, day, 6, 31) }
+        }
+        val now = ts(2026, Calendar.NOVEMBER, 29, 12, 0)
+        val plan = ClickHoursPlanner.computeSmart(offers, now, ClickHoursPlanner.SmartParams(slotMin = 5, leadMin = 2))
+        val win = plan.windowsByWeekday[1].single()
+        assertEquals(6 * 60 + 28, win.startMin)
+        assertEquals(6 * 60 + 34, win.endMin)
+    }
+
+    @Test
+    fun distinctAppearances_mergesSameOfferRows() {
+        val t = ts(2026, Calendar.NOVEMBER, 2, 6, 0)
+        val m = 60L * 1000
+        val out = ClickHoursPlanner.distinctAppearances(
+            listOf(
+                ClickHoursPlanner.Sighting("a", t),
+                ClickHoursPlanner.Sighting("a", t + 1 * m),
+                ClickHoursPlanner.Sighting("b", t + 2 * m),
+                ClickHoursPlanner.Sighting("a", t + 40 * m),
+            ),
+        )
+        assertEquals(listOf(t, t + 2 * m, t + 40 * m), out)
+    }
+
     private fun ts(year: Int, month: Int, day: Int, hour: Int, minute: Int): Long {
         val cal = Calendar.getInstance()
         cal.clear()
